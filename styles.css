@@ -1,0 +1,291 @@
+/* ============================== Shortcut Bar ============================== */
+
+/* ---------- Note toolbar (Word-style) ---------- */
+.sb-toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: 4px var(--size-4-3);
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-wrap: wrap;
+	min-height: 36px;
+}
+.sb-toolbar .sb-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: stretch;
+	flex: 1;
+	min-width: 0;
+}
+.sb-toolbar .sb-group {
+	display: flex;
+	flex-direction: column;
+	padding: 0 var(--size-4-2);
+	border-inline-end: 1px solid var(--background-modifier-border);
+}
+.sb-toolbar .sb-group:first-child {
+	padding-inline-start: 0;
+}
+.sb-toolbar .sb-group:last-child {
+	border-inline-end: none;
+}
+.sb-group-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	align-items: center;
+}
+.sb-group-title {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	margin-bottom: 2px;
+}
+
+/* ---------- Buttons ---------- */
+.sb-btn {
+	position: relative;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	height: auto;
+	min-width: 30px;
+	padding: 4px 6px;
+	box-shadow: none;
+	background: transparent;
+}
+.sb-btn-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px;
+	line-height: 1;
+}
+.sb-btn-icon svg {
+	width: 18px;
+	height: 18px;
+}
+.sb-btn-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	white-space: nowrap;
+	max-width: 9em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.sb-btn.is-unavailable {
+	opacity: 0.4;
+}
+
+/* ---------- Edit mode ---------- */
+.sb-editing .sb-btn {
+	outline: 1px dashed var(--background-modifier-border-hover);
+	cursor: grab;
+}
+.sb-editing .sb-group {
+	min-width: 60px;
+	border-radius: var(--radius-s);
+}
+.sb-btn.is-dragging {
+	opacity: 0.3;
+}
+.sb-btn.is-drop-target {
+	box-shadow: inset 3px 0 0 var(--interactive-accent);
+}
+.sb-group.is-drop-target {
+	background: var(--background-modifier-hover);
+}
+.sb-btn-remove {
+	position: absolute;
+	top: -6px;
+	right: -6px;
+	display: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--background-modifier-error);
+	color: var(--text-on-accent);
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+.sb-btn-remove svg {
+	width: 10px;
+	height: 10px;
+}
+.sb-editing .sb-btn:hover .sb-btn-remove {
+	display: inline-flex;
+}
+.sb-add {
+	color: var(--text-accent);
+	outline: 1px dashed var(--interactive-accent) !important;
+	cursor: pointer !important;
+}
+.sb-hidden {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	padding-top: 4px;
+	font-size: var(--font-ui-smaller);
+}
+.sb-hidden-label {
+	color: var(--text-faint);
+}
+.sb-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: auto;
+	padding: 2px 8px;
+	font-size: var(--font-ui-smaller);
+	border-radius: 999px;
+	box-shadow: none;
+	opacity: 0.7;
+}
+.sb-chip .sb-btn-icon svg {
+	width: 12px;
+	height: 12px;
+}
+.sb-controls {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-inline-start: auto;
+}
+.sb-control {
+	height: auto;
+	padding: 4px 8px;
+	font-size: var(--font-ui-small);
+}
+.sb-control.is-active {
+	color: var(--text-accent);
+}
+
+/* ---------- Sidebar ---------- */
+.sb-sidebar {
+	padding: var(--size-4-2) var(--size-4-3) !important;
+}
+.sb-sidebar-head {
+	display: flex;
+	align-items: center;
+	margin-bottom: var(--size-4-2);
+}
+.sb-sidebar .sb-group {
+	margin-bottom: var(--size-4-3);
+}
+.sb-sidebar .sb-group-buttons {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+	gap: 4px;
+}
+.sb-sidebar .sb-btn {
+	padding: 8px 4px;
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+.sb-sidebar .sb-btn:hover {
+	background: var(--background-modifier-hover);
+}
+.sb-sidebar .sb-btn-icon svg {
+	width: 22px;
+	height: 22px;
+}
+.sb-sidebar .sb-btn-label {
+	white-space: normal;
+	text-align: center;
+	max-width: 100%;
+	line-height: 1.2;
+}
+.sb-empty {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* ---------- Editor modal & pickers ---------- */
+.sb-suggest {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+.sb-suggest-icon {
+	display: inline-flex;
+	width: 18px;
+	justify-content: center;
+}
+.sb-suggest-meta {
+	margin-inline-start: auto;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+.sb-icon-preview {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	font-size: 18px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+.sb-place {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-inline-start: var(--size-4-3);
+	font-size: var(--font-ui-small);
+}
+.sb-status {
+	margin: var(--size-4-2) 0;
+	font-size: var(--font-ui-small);
+}
+.sb-status.is-ok {
+	color: var(--text-success);
+}
+.sb-status.is-warn,
+.sb-warn {
+	color: var(--text-warning);
+}
+
+/* ---------- Settings ---------- */
+.sb-settings-group {
+	margin-top: var(--size-4-4);
+	border-top: none;
+}
+.sb-settings-group-name {
+	font-weight: var(--font-semibold);
+}
+.sb-settings-count {
+	color: var(--text-faint);
+}
+.sb-settings-item .setting-item-name {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+.sb-settings-icon {
+	display: inline-flex;
+	width: 20px;
+	justify-content: center;
+}
+.sb-places {
+	display: flex;
+	gap: 2px;
+	margin-inline-end: var(--size-4-2);
+}
+.sb-place-toggle {
+	opacity: 0.3;
+}
+.sb-place-toggle.is-on {
+	opacity: 1;
+	color: var(--text-accent);
+}
+.sb-import {
+	width: 100%;
+	font-family: var(--font-monospace);
+}
