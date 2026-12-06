@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { TTRPG_PACK } from "../src/presets/ttrpg";
-import { addShortcut, deleteGroup, duplicateShortcut, grouped, importPack, isPack, moveGroup, moveShortcut, normalize, removeShortcut, renameGroup, toPack } from "../src/store";
+import { addShortcut, shiftShortcut, deleteGroup, duplicateShortcut, grouped, importPack, isPack, moveGroup, moveShortcut, normalize, removeShortcut, renameGroup, toPack } from "../src/store";
 import { DEFAULT_SETTINGS, type Settings } from "../src/types";
 
 const fresh = (): Settings => structuredClone(DEFAULT_SETTINGS);
@@ -58,6 +58,17 @@ describe("editing", () => {
 		const t = sample();
 		deleteGroup(t, "Maps");
 		expect(names(t)).toEqual(["Combat: Map,Region,Statblock,Encounter"]);
+	});
+	it("settings arrows: move up/down within a group only", () => {
+		const s = sample();
+		const enc = s.shortcuts.find((x) => x.name === "Encounter")!;
+		shiftShortcut(s, enc.id, -1);
+		expect(names(s)).toEqual(["Maps: Map,Region", "Combat: Encounter,Statblock"]);
+		shiftShortcut(s, enc.id, -1); // already first in its group
+		expect(names(s)).toEqual(["Maps: Map,Region", "Combat: Encounter,Statblock"]);
+		const region = s.shortcuts.find((x) => x.name === "Region")!;
+		shiftShortcut(s, region.id, 1); // already last in Maps; doesn't jump groups
+		expect(names(s)).toEqual(["Maps: Map,Region", "Combat: Encounter,Statblock"]);
 	});
 	it("duplicate sits next to the original; remove deletes", () => {
 		const s = sample();

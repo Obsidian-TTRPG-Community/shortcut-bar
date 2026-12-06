@@ -19,14 +19,12 @@ If a shortcut can't run (its plugin is off or missing, or its template was moved
 
 ## Editing
 
-Click the **pencil** on the toolbar or sidebar:
+All changes are made in **Settings → Shortcut Bar**. The toolbar, menu and sidebar only run shortcuts.
 
-- **drag** buttons to reorder them or move them between groups
-- **×** hides a button from that place; hidden ones are listed underneath, so click or drag one to bring it back
-- **+** adds a shortcut to a group, and clicking a button edits it
-- **right-click** any button to edit, duplicate, hide or delete it
-
-**Settings → Shortcut Bar** has the full list, group order and renaming, labels under toolbar icons, and the right-click menu title.
+- **+ New shortcut** adds one; ✏️ edits it, including changing its group; ⧉ duplicates; 🗑 deletes
+- the **↑ / ↓** arrows reorder a shortcut within its group, and the group arrows reorder groups
+- the three place icons on each row turn its note toolbar, right-click menu and sidebar on or off
+- rename or delete groups from the group header
 
 ## Packs
 
@@ -35,7 +33,7 @@ Click the **pencil** on the toolbar or sidebar:
 
 ## Commands
 
-*Open shortcuts sidebar* · *Edit shortcuts* · *New shortcut…* · *Run a shortcut…* (a searchable list of all shortcuts, which you can bind to a hotkey)
+*Open shortcuts sidebar* · *Edit shortcuts (open settings)* · *New shortcut…* · *Run a shortcut…* (a searchable list of all shortcuts, which you can bind to a hotkey)
 
 ## Development
 

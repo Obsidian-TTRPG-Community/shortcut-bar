@@ -60,6 +60,18 @@ export function moveShortcut(s: Settings, id: string, group: string, beforeId?: 
 	}
 }
 
+/** Move a shortcut up/down within its group (Settings arrows). */
+export function shiftShortcut(s: Settings, id: string, delta: -1 | 1) {
+	const sc = s.shortcuts.find((x) => x.id === id);
+	if (!sc) return;
+	const same = s.shortcuts.filter((x) => (x.group || UNGROUPED) === (sc.group || UNGROUPED));
+	const j = same.indexOf(sc) + delta;
+	if (j < 0 || j >= same.length) return;
+	const a = s.shortcuts.indexOf(sc);
+	const b = s.shortcuts.indexOf(same[j]);
+	[s.shortcuts[a], s.shortcuts[b]] = [s.shortcuts[b], s.shortcuts[a]];
+}
+
 /** Move a whole group left/right in display order. */
 export function moveGroup(s: Settings, group: string, delta: -1 | 1) {
 	const order = grouped(s).map((g) => g.group);

@@ -9,7 +9,6 @@ import { ShortcutSettingsTab } from "./ui/settings";
 export default class ShortcutBarPlugin extends Plugin {
 	conf!: Settings;
 	tracker!: EditorTracker;
-	editMode = false;
 	private toolbar!: ToolbarManager;
 	private settingsTab!: ShortcutSettingsTab;
 
@@ -44,7 +43,7 @@ export default class ShortcutBarPlugin extends Plugin {
 		// Commands
 		this.addRibbonIcon("layout-grid", "Shortcut Bar", () => this.openSidebar());
 		this.addCommand({ id: "open-sidebar", name: "Open shortcuts sidebar", callback: () => this.openSidebar() });
-		this.addCommand({ id: "toggle-edit", name: "Edit shortcuts (toggle edit mode)", callback: () => this.toggleEditMode() });
+		this.addCommand({ id: "open-settings", name: "Edit shortcuts (open settings)", callback: () => this.openSettings() });
 		this.addCommand({ id: "new-shortcut", name: "New shortcut…", callback: () => this.openEditor() });
 		this.addCommand({ id: "run", name: "Run a shortcut…", callback: () => new RunPicker(this).open() });
 	}
@@ -67,17 +66,14 @@ export default class ShortcutBarPlugin extends Plugin {
 	refresh() {
 		this.toolbar.refreshAll();
 		for (const leaf of this.app.workspace.getLeavesOfType(SIDEBAR_VIEW)) (leaf.view as ShortcutSidebar).render();
+		// Settings is where all editing happens, so keep it current when the edit form saves.
+		if (this.settingsTab.containerEl.isConnected) this.settingsTab.display();
 	}
 
 	private refreshTimer?: number;
 	private refreshSoon() {
 		window.clearTimeout(this.refreshTimer);
 		this.refreshTimer = window.setTimeout(() => this.refresh(), 500);
-	}
-
-	toggleEditMode() {
-		this.editMode = !this.editMode;
-		this.refresh();
 	}
 
 	openEditor(existing?: Shortcut, defaults?: { group?: string; places?: Partial<Places> }) {

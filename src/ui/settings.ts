@@ -1,7 +1,7 @@
 import { Modal, Notice, PluginSettingTab, Setting, setIcon } from "obsidian";
 import { actionStatus, describeAction } from "../actions";
 import { TTRPG_PACK } from "../presets/ttrpg";
-import { deleteGroup, duplicateShortcut, grouped, importPack, isPack, moveGroup, removeShortcut, renameGroup, toPack } from "../store";
+import { deleteGroup, duplicateShortcut, grouped, importPack, isPack, moveGroup, removeShortcut, renameGroup, shiftShortcut, toPack } from "../store";
 import type ShortcutBarPlugin from "../main";
 import { renderIcon } from "./strip";
 
@@ -62,7 +62,7 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 		/* ---------------- Shortcuts by group ---------------- */
 		new Setting(el)
 			.setName("Shortcuts")
-			.setDesc("Tip: you can also edit straight from the note toolbar or sidebar — click the pencil, then drag buttons around.")
+			.setDesc("Arrows reorder a shortcut within its group; edit a shortcut to move it to another group. The icons toggle where each one appears.")
 			.setHeading()
 			.addButton((b) => b.setButtonText("+ New shortcut").setCta().onClick(() => this.plugin.openEditor()));
 
@@ -92,7 +92,7 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 					}),
 				);
 
-			for (const sc of items) {
+			items.forEach((sc, si) => {
 				const st = actionStatus(this.app, sc.action);
 				const row = new Setting(el).setClass("sb-settings-item");
 				const icon = row.nameEl.createSpan("sb-settings-icon");
@@ -114,10 +114,14 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 					});
 				}
 				row
+					.addExtraButton((b) => b.setIcon("chevron-up").setTooltip("Move up").setDisabled(si === 0).onClick(async () => (shiftShortcut(s, sc.id, -1), await save())))
+					.addExtraButton((b) =>
+						b.setIcon("chevron-down").setTooltip("Move down").setDisabled(si === items.length - 1).onClick(async () => (shiftShortcut(s, sc.id, 1), await save())),
+					)
 					.addExtraButton((b) => b.setIcon("pencil").setTooltip("Edit").onClick(() => this.plugin.openEditor(sc)))
 					.addExtraButton((b) => b.setIcon("copy").setTooltip("Duplicate").onClick(async () => (duplicateShortcut(s, sc.id), await save())))
 					.addExtraButton((b) => b.setIcon("trash-2").setTooltip("Delete").onClick(async () => (removeShortcut(s, sc.id), await save())));
-			}
+			});
 		});
 	}
 }

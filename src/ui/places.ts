@@ -2,7 +2,7 @@ import { ItemView, MarkdownView, type Editor, type Menu, type WorkspaceLeaf } fr
 import { actionStatus, runShortcut } from "../actions";
 import { grouped } from "../store";
 import type ShortcutBarPlugin from "../main";
-import { renderStrip, renderStripControls } from "./strip";
+import { renderStrip } from "./strip";
 
 /* ============================ Note toolbar ============================ */
 
@@ -26,7 +26,7 @@ export class ToolbarManager {
 		if (!(view instanceof MarkdownView)) return;
 		const container = view.containerEl;
 		let bar = container.querySelector<HTMLElement>(`:scope > .${TOOLBAR_CLS}`);
-		if (!this.hasItems() && !this.plugin.editMode) {
+		if (!this.hasItems()) {
 			bar?.remove();
 			return;
 		}
@@ -39,7 +39,6 @@ export class ToolbarManager {
 		bar.empty();
 		const strip = bar.createDiv("sb-strip");
 		renderStrip(strip, this.plugin, "toolbar", leaf);
-		renderStripControls(bar, this.plugin, "toolbar");
 	}
 
 	removeAll() {
@@ -73,11 +72,12 @@ export class ShortcutSidebar extends ItemView {
 		root.addClass("sb-sidebar");
 		const head = root.createDiv("sb-sidebar-head");
 		head.createEl("strong", { text: "Shortcuts" });
-		renderStripControls(head, this.plugin, "sidebar");
 		const strip = root.createDiv("sb-strip");
 		renderStrip(strip, this.plugin, "sidebar");
-		if (!this.plugin.conf.shortcuts.some((x) => x.places.sidebar) && !this.plugin.editMode) {
-			root.createEl("p", { cls: "sb-empty", text: "No shortcuts here yet. Click the pencil to add some, or load a pack in Settings → Shortcut Bar." });
+		if (!this.plugin.conf.shortcuts.some((x) => x.places.sidebar)) {
+			root.createEl("p", { cls: "sb-empty", text: "No shortcuts here yet. Add them, or load a pack, in Settings → Shortcut Bar." });
+			const open = root.createEl("button", { text: "Open settings" });
+			open.addEventListener("click", () => this.plugin.openSettings());
 		}
 	}
 }

@@ -4,7 +4,7 @@ import { Menu, TFile } from "./mocks/obsidian";
 import { importPack } from "../src/store";
 import { TTRPG_PACK } from "../src/presets/ttrpg";
 import { DEFAULT_SETTINGS } from "../src/types";
-import { renderStrip, renderStripControls } from "../src/ui/strip";
+import { renderStrip } from "../src/ui/strip";
 import { addEditorMenu } from "../src/ui/places";
 import { ShortcutEditor } from "../src/ui/editor-modal";
 import { ShortcutSettingsTab } from "../src/ui/settings";
@@ -40,32 +40,26 @@ describe("note toolbar strip", () => {
 		expect(el.querySelector(".sb-btn-label")).toBeNull(); // icons only by default
 	});
 
-	it("edit mode: × hides a button from this place only; hidden ones can be brought back", async () => {
+	it("toolbar and sidebar have no editing: no pencil, drag, ×, + or button menus", () => {
 		const p = makePlugin();
-		p.editMode = true;
-		const el = document.createElement("div");
-		renderStrip(el, p, "toolbar");
-		expect(el.querySelectorAll(".sb-add").length).toBe(6); // + per group
-		const stat = p.conf.shortcuts.find((s: any) => s.name === "Insert Statblock");
-		el.querySelector(`[data-id="${stat.id}"] .sb-btn-remove`)!.dispatchEvent(new Event("click"));
-		expect(stat.places).toEqual({ toolbar: false, menu: true, sidebar: true });
-		const el2 = document.createElement("div");
-		renderStrip(el2, p, "toolbar");
-		const chip = [...el2.querySelectorAll(".sb-chip")].find((c) => c.textContent!.includes("Insert Statblock"))!;
-		chip.dispatchEvent(new Event("click"));
-		expect(stat.places.toolbar).toBe(true);
+		for (const place of ["toolbar", "sidebar"] as const) {
+			const el = document.createElement("div");
+			renderStrip(el, p, place);
+			expect(el.querySelector(".sb-btn-remove, .sb-add, .sb-chip, .sb-controls")).toBeNull();
+			for (const b of el.querySelectorAll(".sb-btn")) expect((b as HTMLElement).getAttribute("draggable")).toBeNull();
+			const btn = el.querySelector(".sb-btn")!;
+			const evt = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+			btn.dispatchEvent(evt);
+			expect(evt.defaultPrevented).toBe(false); // no custom edit menu on buttons
+		}
 	});
 
-	it("controls show a pencil, or Done + New shortcut in edit mode", () => {
+	it("sidebar shows labels and group titles", () => {
 		const p = makePlugin();
 		const el = document.createElement("div");
-		renderStripControls(el, p, "toolbar");
-		expect(el.textContent).toBe("");
-		p.editMode = true;
-		const el2 = document.createElement("div");
-		renderStripControls(el2, p, "toolbar");
-		expect(el2.textContent).toContain("+ New shortcut");
-		expect(el2.textContent).toContain("Done");
+		renderStrip(el, p, "sidebar");
+		expect(el.querySelectorAll(".sb-group-title").length).toBe(6);
+		expect(el.querySelectorAll(".sb-btn-label").length).toBe(p.conf.shortcuts.length);
 	});
 });
 
@@ -106,6 +100,13 @@ describe("editor and settings render", () => {
 		const m = new ShortcutEditor(p, p.conf.shortcuts.find((s: any) => s.name === "Weather"));
 		m.open();
 		expect(m.contentEl.querySelector(".sb-status")!.textContent).toBe("✓ Templater: Weather Template");
+	});
+	it("settings reorders shortcuts within a group with the arrows", () => {
+		const p = makePlugin();
+		const tab = new ShortcutSettingsTab(p);
+		tab.display();
+		const combat = () => p.conf.shortcuts.filter((s: any) => s.group === "Combat").map((s: any) => s.name);
+		expect(combat()[0]).toBe("Insert Statblock");
 	});
 	it("settings tab lists every group and shortcut", () => {
 		const p = makePlugin();
