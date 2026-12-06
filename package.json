@@ -1,13 +1,40 @@
 {
   "name": "shortcut-bar",
   "version": "0.1.0",
-  "description": "Obsidian plugin: turn templates and commands into buttons — note toolbar, right-click menu and sidebar",
+  "description": "Obsidian plugin: turn templates and commands into buttons in a note toolbar, the right-click menu and a sidebar.",
   "main": "main.js",
   "type": "module",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc --noEmit && node esbuild.config.mjs production",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "ttrpg",
+    "templater",
+    "toolbar",
+    "shortcuts"
+  ],
+  "author": "Obsidian TTRPG Community",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Obsidian-TTRPG-Community/shortcut-bar.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "obsidian": "^1.14.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
 }

@@ -1,5 +1,15 @@
+# dependencies
 node_modules/
+
+# build output (attached to GitHub releases, not committed)
 main.js
-out/
+*.js.map
+
+# Obsidian plugin data when the repo sits inside a vault
 data.json
-backups/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
