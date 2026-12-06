@@ -84,14 +84,14 @@ export class ShortcutSidebar extends ItemView {
 
 /* ========================= Right-click menu ========================= */
 
-/** Adds "Insert ›" (with a sub-menu per group) to the note's right-click menu. */
+/** Adds "Shortcuts ›" (with a sub-menu per group) to the note's right-click menu. */
 export function addEditorMenu(plugin: ShortcutBarPlugin, menu: Menu, _editor: Editor, info: { leaf?: WorkspaceLeaf } | unknown) {
 	const groups = grouped(plugin.conf, "menu");
 	if (!groups.length) return;
 	const leaf = (info as MarkdownView)?.leaf;
 
 	menu.addItem((item) => {
-		item.setTitle(plugin.conf.menu.title).setIcon("square-plus").setSection("insert");
+		item.setTitle(plugin.conf.menu.title).setIcon("layout-grid").setSection("insert");
 		// setSubmenu exists at runtime but isn't in the public typings.
 		const sub: Menu = (item as unknown as { setSubmenu(): Menu }).setSubmenu();
 		const addItems = (target: Menu, items: typeof groups[number]["items"]) => {

@@ -53,7 +53,7 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 			.addToggle((t) => t.setValue(s.toolbar.labels).onChange(async (v) => ((s.toolbar.labels = v), await this.plugin.saveAndRefresh())));
 		new Setting(el)
 			.setName("Right-click menu title")
-			.addText((t) => t.setValue(s.menu.title).onChange(async (v) => ((s.menu.title = v || "Insert"), await this.plugin.saveSettings())));
+			.addText((t) => t.setValue(s.menu.title).onChange(async (v) => ((s.menu.title = v || "Shortcuts"), await this.plugin.saveSettings())));
 		new Setting(el)
 			.setName("Sidebar")
 			.setDesc("Open the shortcut panel in the right sidebar.")

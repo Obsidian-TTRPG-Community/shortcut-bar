@@ -90,7 +90,7 @@ describe("packs", () => {
 		expect(s.shortcuts[0].id).toBeTruthy();
 		expect(s.shortcuts[0].places).toEqual(all);
 		expect(s.groups).toEqual(["Shortcuts"]);
-		expect(s.menu.title).toBe("Insert");
+		expect(s.menu.title).toBe("Shortcuts");
 	});
 });
 

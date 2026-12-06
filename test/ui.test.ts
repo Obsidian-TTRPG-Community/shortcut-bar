@@ -70,12 +70,12 @@ describe("note toolbar strip", () => {
 });
 
 describe("right-click menu", () => {
-	it("adds Insert › group › shortcut, with unavailable ones disabled", () => {
+	it("adds Shortcuts › group › shortcut, with unavailable ones disabled", () => {
 		const p = makePlugin();
 		const menu = new Menu();
 		addEditorMenu(p, menu as any, {} as any, {});
 		const insert = menu.nodes[0];
-		expect(insert.title).toBe("Insert");
+		expect(insert.title).toBe("Shortcuts");
 		const groups = insert.children!.filter((n) => n.title && !n.sep).map((n) => n.title);
 		expect(groups).toEqual(["Maps", "Layout", "Callouts", "Combat", "Dice & Tables", "World", "Edit shortcuts…"]);
 		const maps = insert.children!.find((n) => n.title === "Maps")!;

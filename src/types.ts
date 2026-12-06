@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	shortcuts: [],
 	groups: [],
 	toolbar: { labels: false },
-	menu: { title: "Insert" },
+	menu: { title: "Shortcuts" },
 };
 
 /** A shareable set of shortcuts (export / import / presets). */

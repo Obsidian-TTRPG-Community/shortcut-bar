@@ -3,7 +3,7 @@
 Turn any template or any plugin's command into a button, and put it where you'll use it:
 
 - **Note toolbar**: a Word-style row of grouped buttons across the top of every note
-- **Right-click menu**: an **Insert ›** submenu, with one sub-menu per group
+- **Right-click menu**: a **Shortcuts ›** submenu (renameable), with one sub-menu per group
 - **Sidebar**: a panel of labelled buttons in the right sidebar
 
 ## A shortcut is

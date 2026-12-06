@@ -128,6 +128,8 @@ export function normalize(raw: Partial<Settings> | null | undefined, defaults: S
 	const s: Settings = { ...structuredClone(defaults), ...(raw ?? {}) };
 	s.toolbar = { ...defaults.toolbar, ...(raw?.toolbar ?? {}) };
 	s.menu = { ...defaults.menu, ...(raw?.menu ?? {}) };
+	// 0.1.0 dev builds defaulted to "Insert", which sits right next to Obsidian's own Insert submenu.
+	if (s.menu.title === "Insert") s.menu.title = defaults.menu.title;
 	s.shortcuts = (s.shortcuts ?? [])
 		.filter((x) => x && x.action)
 		.map((x) => ({ ...x, id: x.id || newId(), group: x.group || UNGROUPED, places: { toolbar: true, menu: true, sidebar: true, ...((x.places ?? {}) as Partial<Places>) } }));
