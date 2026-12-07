@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, type Places, type Settings, type Shortcut } from "./t
 import { ShortcutEditor } from "./ui/editor-modal";
 import { addEditorMenu, ShortcutSidebar, SIDEBAR_VIEW, ToolbarManager } from "./ui/places";
 import { ShortcutSettingsTab } from "./ui/settings";
+import { settingWindow } from "./internals";
 
 export default class ShortcutBarPlugin extends Plugin {
 	conf!: Settings;
@@ -13,7 +14,7 @@ export default class ShortcutBarPlugin extends Plugin {
 	private settingsTab!: ShortcutSettingsTab;
 
 	async onload() {
-		this.conf = normalize(await this.loadData(), DEFAULT_SETTINGS);
+		this.conf = normalize((await this.loadData()) as Partial<Settings> | null, DEFAULT_SETTINGS);
 		this.tracker = new EditorTracker(this.app);
 		this.toolbar = new ToolbarManager(this);
 
@@ -41,8 +42,8 @@ export default class ShortcutBarPlugin extends Plugin {
 		});
 
 		// Commands
-		this.addRibbonIcon("layout-grid", "Shortcut Bar", () => this.openSidebar());
-		this.addCommand({ id: "open-sidebar", name: "Open shortcuts sidebar", callback: () => this.openSidebar() });
+		this.addRibbonIcon("layout-grid", "Shortcut Bar", () => void this.openSidebar());
+		this.addCommand({ id: "open-sidebar", name: "Open shortcuts sidebar", callback: () => void this.openSidebar() });
 		this.addCommand({ id: "open-settings", name: "Edit shortcuts (open settings)", callback: () => this.openSettings() });
 		this.addCommand({ id: "new-shortcut", name: "New shortcut…", callback: () => this.openEditor() });
 		this.addCommand({ id: "run", name: "Run a shortcut…", callback: () => new RunPicker(this).open() });
@@ -81,10 +82,9 @@ export default class ShortcutBarPlugin extends Plugin {
 	}
 
 	openSettings() {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const setting = (this.app as any).setting;
-		setting.open();
-		setting.openTabById(this.manifest.id);
+		const setting = settingWindow(this.app);
+		setting?.open();
+		setting?.openTabById(this.manifest.id);
 	}
 
 	async openSidebar() {
@@ -93,7 +93,7 @@ export default class ShortcutBarPlugin extends Plugin {
 			leaf = this.app.workspace.getRightLeaf(false);
 			await leaf?.setViewState({ type: SIDEBAR_VIEW, active: true });
 		}
-		if (leaf) this.app.workspace.revealLeaf(leaf);
+		if (leaf) await this.app.workspace.revealLeaf(leaf);
 	}
 }
 
@@ -110,6 +110,6 @@ class RunPicker extends FuzzySuggestModal<Shortcut> {
 		return `${sc.group}: ${sc.name}`;
 	}
 	onChooseItem(sc: Shortcut) {
-		runShortcut(this.app, sc, this.plugin.tracker);
+		void runShortcut(this.app, sc, this.plugin.tracker);
 	}
 }

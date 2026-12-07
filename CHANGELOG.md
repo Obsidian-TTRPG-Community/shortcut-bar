@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.1
+
+Fixes for Obsidian's community plugin review.
+
+- Dialogs for new group, rename group, delete group and replace shortcuts now use Obsidian's own pop-ups instead of the browser's.
+- Typed access to Obsidian internals (no `any`), with clearer messages if Templater or core Templates isn't ready.
+- The toolbar is removed cleanly from popout windows when the plugin is turned off.
+- Minimum Obsidian version is now 1.7.2.
+- Dropped the `builtin-modules` dev dependency.
+
+## 0.1.0
 
 First version.
 

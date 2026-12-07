@@ -82,8 +82,8 @@
 }
 
 /* ---------- Sidebar ---------- */
-.sb-sidebar {
-	padding: var(--size-4-2) var(--size-4-3) !important;
+.workspace-leaf-content .view-content.sb-sidebar {
+	padding: var(--size-4-2) var(--size-4-3);
 }
 .sb-sidebar-head {
 	display: flex;

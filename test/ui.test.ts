@@ -67,7 +67,7 @@ describe("right-click menu", () => {
 	it("adds Shortcuts › group › shortcut, with unavailable ones disabled", () => {
 		const p = makePlugin();
 		const menu = new Menu();
-		addEditorMenu(p, menu as any, {} as any, {});
+		addEditorMenu(p, menu as any, {} as any, {} as any);
 		const insert = menu.nodes[0];
 		expect(insert.title).toBe("Shortcuts");
 		const groups = insert.children!.filter((n) => n.title && !n.sep).map((n) => n.title);
@@ -81,7 +81,7 @@ describe("right-click menu", () => {
 		const p = makePlugin();
 		p.conf.shortcuts.forEach((s: any) => (s.places.menu = false));
 		const menu = new Menu();
-		addEditorMenu(p, menu as any, {} as any, {});
+		addEditorMenu(p, menu as any, {} as any, {} as any);
 		expect(menu.nodes).toHaveLength(0);
 	});
 });

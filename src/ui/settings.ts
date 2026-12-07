@@ -3,6 +3,7 @@ import { actionStatus, describeAction } from "../actions";
 import { TTRPG_PACK } from "../presets/ttrpg";
 import { deleteGroup, duplicateShortcut, grouped, importPack, isPack, moveGroup, removeShortcut, renameGroup, shiftShortcut, toPack } from "../store";
 import type ShortcutBarPlugin from "../main";
+import { askConfirm, askText } from "./dialogs";
 import { renderIcon } from "./strip";
 
 export class ShortcutSettingsTab extends PluginSettingTab {
@@ -57,7 +58,7 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 		new Setting(el)
 			.setName("Sidebar")
 			.setDesc("Open the shortcut panel in the right sidebar.")
-			.addButton((b) => b.setButtonText("Open sidebar").onClick(() => this.plugin.openSidebar()));
+			.addButton((b) => b.setButtonText("Open sidebar").onClick(() => void this.plugin.openSidebar()));
 
 		/* ---------------- Shortcuts by group ---------------- */
 		new Setting(el)
@@ -80,13 +81,16 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 				)
 				.addExtraButton((b) =>
 					b.setIcon("pencil").setTooltip("Rename group").onClick(async () => {
-						const to = window.prompt("Rename group:", group);
-						if (to) (renameGroup(s, group, to), await save());
+						const to = await askText(this.app, "Rename group", group, "Rename");
+						if (!to?.trim() || to.trim() === group) return;
+						renameGroup(s, group, to.trim());
+						await save();
 					}),
 				)
 				.addExtraButton((b) =>
 					b.setIcon("trash-2").setTooltip("Delete group (its shortcuts move to another group)").onClick(async () => {
-						if (!window.confirm(`Delete group “${group}”? Its ${items.length} shortcuts will move to another group.`)) return;
+						const ok = await askConfirm(this.app, "Delete group", `Delete group “${group}”? Its ${items.length} shortcuts will move to another group.`, "Delete", true);
+						if (!ok) return;
 						deleteGroup(s, group);
 						await save();
 					}),
@@ -108,9 +112,9 @@ export class ShortcutSettingsTab extends PluginSettingTab {
 				] as const) {
 					const p = places.createEl("button", { cls: `clickable-icon sb-place-toggle${sc.places[k] ? " is-on" : ""}`, attr: { "aria-label": `${label}: ${sc.places[k] ? "shown" : "hidden"}` } });
 					setIcon(p, ic);
-					p.addEventListener("click", async () => {
+					p.addEventListener("click", () => {
 						sc.places[k] = !sc.places[k];
-						await save();
+						void save();
 					});
 				}
 				row
@@ -136,9 +140,9 @@ class ImportModal extends Modal {
 		const row = this.contentEl.createDiv("modal-button-container");
 		const go = async (mode: "merge" | "replace") => {
 			try {
-				const pack = JSON.parse(ta.value);
+				const pack: unknown = JSON.parse(ta.value);
 				if (!isPack(pack)) throw new Error("That isn't a Shortcut Bar pack.");
-				if (mode === "replace" && !window.confirm("Replace all your current shortcuts with this pack?")) return;
+				if (mode === "replace" && !(await askConfirm(this.app, "Replace shortcuts", "Replace all your current shortcuts with this pack?", "Replace", true))) return;
 				const n = importPack(this.plugin.conf, pack, mode);
 				await this.plugin.saveAndRefresh();
 				new Notice(`Imported ${n} shortcuts.`);
@@ -148,8 +152,8 @@ class ImportModal extends Modal {
 				new Notice(`Import failed: ${(e as Error).message}`);
 			}
 		};
-		row.createEl("button", { text: "Replace mine" }).addEventListener("click", () => go("replace"));
-		row.createEl("button", { cls: "mod-cta", text: "Add to mine" }).addEventListener("click", () => go("merge"));
+		row.createEl("button", { text: "Replace mine" }).addEventListener("click", () => void go("replace"));
+		row.createEl("button", { cls: "mod-cta", text: "Add to mine" }).addEventListener("click", () => void go("merge"));
 	}
 	onClose() {
 		this.contentEl.empty();

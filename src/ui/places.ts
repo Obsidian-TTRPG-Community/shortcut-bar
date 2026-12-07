@@ -1,4 +1,4 @@
-import { ItemView, MarkdownView, type Editor, type Menu, type WorkspaceLeaf } from "obsidian";
+import { ItemView, MarkdownView, type Editor, type MarkdownFileInfo, type Menu, type WorkspaceLeaf } from "obsidian";
 import { actionStatus, runShortcut } from "../actions";
 import { grouped } from "../store";
 import type ShortcutBarPlugin from "../main";
@@ -42,7 +42,10 @@ export class ToolbarManager {
 	}
 
 	removeAll() {
-		document.querySelectorAll(`.${TOOLBAR_CLS}`).forEach((el) => el.remove());
+		// Covers popout windows too: each leaf's toolbar lives inside its own view.
+		this.plugin.app.workspace.iterateAllLeaves((leaf) => {
+			leaf.view.containerEl.querySelectorAll(`.${TOOLBAR_CLS}`).forEach((el) => el.remove());
+		});
 	}
 }
 
@@ -85,10 +88,10 @@ export class ShortcutSidebar extends ItemView {
 /* ========================= Right-click menu ========================= */
 
 /** Adds "Shortcuts ›" (with a sub-menu per group) to the note's right-click menu. */
-export function addEditorMenu(plugin: ShortcutBarPlugin, menu: Menu, _editor: Editor, info: { leaf?: WorkspaceLeaf } | unknown) {
+export function addEditorMenu(plugin: ShortcutBarPlugin, menu: Menu, _editor: Editor, info: MarkdownView | MarkdownFileInfo) {
 	const groups = grouped(plugin.conf, "menu");
 	if (!groups.length) return;
-	const leaf = (info as MarkdownView)?.leaf;
+	const leaf = info instanceof MarkdownView ? info.leaf : undefined;
 
 	menu.addItem((item) => {
 		item.setTitle(plugin.conf.menu.title).setIcon("layout-grid").setSection("insert");
@@ -101,7 +104,7 @@ export function addEditorMenu(plugin: ShortcutBarPlugin, menu: Menu, _editor: Ed
 					i.setTitle(status.ok ? sc.name : `${sc.name} — unavailable`)
 						.setIcon(/^[a-z0-9-]+$/.test(sc.icon) ? sc.icon : "square")
 						.setDisabled(!status.ok)
-						.onClick(() => runShortcut(plugin.app, sc, plugin.tracker, leaf));
+						.onClick(() => void runShortcut(plugin.app, sc, plugin.tracker, leaf));
 				});
 			}
 		};

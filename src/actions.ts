@@ -1,10 +1,10 @@
 import { MarkdownView, Notice, TFile, type App, type WorkspaceLeaf } from "obsidian";
+import { commandRegistry, communityPlugins, corePlugins, templater } from "./internals";
 import type { Shortcut, ShortcutAction } from "./types";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const plugins = (app: App) => (app as any).plugins;
-const internal = (app: App) => (app as any).internalPlugins;
-const commands = (app: App) => (app as any).commands;
+const plugins = communityPlugins;
+const internal = corePlugins;
+const commands = commandRegistry;
 
 export interface ActionStatus {
 	ok: boolean;
@@ -63,7 +63,7 @@ export class EditorTracker {
 	/** Focus the note to act on; returns false if there's none open. */
 	focus(preferred?: WorkspaceLeaf): boolean {
 		const candidates = [preferred, this.app.workspace.getActiveViewOfType(MarkdownView)?.leaf, this.last];
-		const leaf = candidates.find((l) => l && l.view instanceof MarkdownView && (l as any).parent);
+		const leaf = candidates.find((l) => l && l.view instanceof MarkdownView && (l as unknown as { parent?: unknown }).parent);
 		if (!leaf) return false;
 		this.app.workspace.setActiveLeaf(leaf, { focus: true });
 		const view = leaf.view as MarkdownView;
@@ -87,7 +87,7 @@ export async function runShortcut(app: App, sc: Shortcut, tracker: EditorTracker
 		if (a.type === "command") {
 			// Editor commands need a focused note; global ones (open a view, etc.) don't care.
 			tracker.focus(preferredLeaf);
-			commands(app).executeCommandById(a.id);
+			commands(app)?.executeCommandById?.(a.id);
 			return;
 		}
 		if (!tracker.focus(preferredLeaf)) {
@@ -100,15 +100,20 @@ export async function runShortcut(app: App, sc: Shortcut, tracker: EditorTracker
 			await view.setState({ ...view.getState(), mode: "source" }, { history: false });
 			view.editor.focus();
 		}
-		const file = app.vault.getAbstractFileByPath(a.path) as TFile;
+		const file = app.vault.getAbstractFileByPath(a.path);
+		if (!(file instanceof TFile)) throw new Error(`Template not found: ${a.path}`);
 		if (a.type === "templater") {
-			await plugins(app).plugins["templater-obsidian"].templater.append_template_to_active_file(file);
+			const run = templater(app)?.templater;
+			if (!run) throw new Error("Templater isn't ready");
+			await run.append_template_to_active_file(file);
 		} else {
-			await internal(app).getPluginById("templates").instance.insertTemplate(file);
+			const core = internal(app)?.getPluginById?.("templates")?.instance;
+			if (!core?.insertTemplate) throw new Error("The core Templates plugin isn't ready");
+			await core.insertTemplate(file);
 		}
 	} catch (err) {
 		console.error("[Shortcut Bar]", err);
-		new Notice(`${sc.name} failed: ${(err as Error).message ?? err}`);
+		new Notice(`${sc.name} failed: ${err instanceof Error ? err.message : String(err)}`);
 	}
 }
 

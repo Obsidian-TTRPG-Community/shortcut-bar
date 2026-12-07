@@ -2,7 +2,7 @@
 	"id": "shortcut-bar",
 	"name": "Shortcut Bar",
 	"version": "0.1.0",
-	"minAppVersion": "1.7.0",
+	"minAppVersion": "1.7.2",
 	"description": "Turn any template or any plugin's command into a button — in a toolbar at the top of your notes, the right-click menu, or a sidebar panel.",
 	"author": "Obsidian TTRPG Community",
 	"isDesktopOnly": false

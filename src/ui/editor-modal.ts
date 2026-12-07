@@ -3,9 +3,9 @@ import { actionStatus, commandName, describeAction } from "../actions";
 import { addShortcut, grouped } from "../store";
 import type { Places, Shortcut, ShortcutAction } from "../types";
 import type ShortcutBarPlugin from "../main";
+import { commandRegistry, corePlugins, templater } from "../internals";
+import { askText } from "./dialogs";
 import { renderIcon } from "./strip";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 /* ----------------------------- Pickers ----------------------------- */
 
@@ -15,7 +15,7 @@ class CommandPicker extends FuzzySuggestModal<Command> {
 		this.setPlaceholder("Find a command from any plugin… (e.g. “insert map”)");
 	}
 	getItems(): Command[] {
-		return (this.app as any).commands.listCommands();
+		return commandRegistry(this.app)?.listCommands?.() ?? [];
 	}
 	getItemText(c: Command) {
 		return c.name;
@@ -34,11 +34,11 @@ class CommandPicker extends FuzzySuggestModal<Command> {
 
 function templateFolders(app: App): string[] {
 	const out: string[] = [];
-	const tpl = (app as any).plugins?.plugins?.["templater-obsidian"]?.settings?.templates_folder;
+	const tpl = templater(app)?.settings?.templates_folder;
 	if (tpl) out.push(tpl);
-	const core = (app as any).internalPlugins?.getPluginById?.("templates")?.instance?.options?.folder;
+	const core = corePlugins(app)?.getPluginById?.("templates")?.instance?.options?.folder;
 	if (core) out.push(core);
-	return out.map((f: string) => f.replace(/^\/|\/$/g, ""));
+	return out.map((f) => f.replace(/^\/|\/$/g, ""));
 }
 
 class TemplatePicker extends FuzzySuggestModal<TFile> {
@@ -212,11 +212,15 @@ export class ShortcutEditor extends Modal {
 			if (!groups.includes(d.group)) dd.addOption(d.group, d.group);
 			dd.addOption("__new__", "+ New group…");
 			dd.setValue(d.group).onChange((v) => {
-				if (v === "__new__") {
-					const name = window.prompt("Name of the new group:");
+				if (v !== "__new__") {
+					d.group = v;
+					this.render();
+					return;
+				}
+				void askText(app, "New group", "", "Create").then((name) => {
 					if (name?.trim()) d.group = name.trim();
-				} else d.group = v;
-				this.render();
+					this.render();
+				});
 			});
 		});
 
@@ -242,7 +246,7 @@ export class ShortcutEditor extends Modal {
 		row.createEl("button", { text: "Cancel" }).addEventListener("click", () => this.close());
 		const save = row.createEl("button", { cls: "mod-cta", text: d.id ? "Save" : "Add shortcut" });
 		save.disabled = !ready;
-		save.addEventListener("click", async () => {
+		const commit = async () => {
 			if (!d.name.trim()) d.name = describeAction(app, d.action);
 			const s = this.plugin.conf;
 			if (d.id) {
@@ -252,7 +256,8 @@ export class ShortcutEditor extends Modal {
 			} else addShortcut(s, d);
 			await this.plugin.saveAndRefresh();
 			this.close();
-		});
+		};
+		save.addEventListener("click", () => void commit());
 	}
 
 	onClose() {

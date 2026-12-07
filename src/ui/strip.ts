@@ -37,7 +37,7 @@ export function renderStrip(el: HTMLElement, plugin: ShortcutBarPlugin, place: "
 			});
 			b.addEventListener("click", (evt) => {
 				evt.preventDefault();
-				runShortcut(plugin.app, sc, plugin.tracker, leaf);
+				void runShortcut(plugin.app, sc, plugin.tracker, leaf);
 			});
 		}
 	}
