@@ -1,6 +1,6 @@
 {
   "name": "shortcut-bar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Obsidian plugin: turn templates and commands into buttons in a note toolbar, the right-click menu and a sidebar.",
   "main": "main.js",
   "type": "module",
