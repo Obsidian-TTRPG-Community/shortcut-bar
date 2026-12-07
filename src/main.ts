@@ -67,8 +67,8 @@ export default class ShortcutBarPlugin extends Plugin {
 	refresh() {
 		this.toolbar.refreshAll();
 		for (const leaf of this.app.workspace.getLeavesOfType(SIDEBAR_VIEW)) (leaf.view as ShortcutSidebar).render();
-		// Settings is where all editing happens, so keep it current when the edit form saves.
-		if (this.settingsTab.containerEl.isConnected) this.settingsTab.display();
+		// Settings is where all editing happens, so rebuild it (and its search index) on every change.
+		this.settingsTab.update();
 	}
 
 	private refreshTimer?: number;

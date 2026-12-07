@@ -148,3 +148,13 @@ export function normalize(raw: Partial<Settings> | null | undefined, defaults: S
 	s.groups = [...new Set([...(s.groups ?? []), ...s.shortcuts.map((x) => x.group)])];
 	return s;
 }
+
+/** Move the shortcut at index `from` to index `to` within one group (drag-to-reorder in Settings). */
+export function reorderInGroup(s: Settings, group: string, from: number, to: number) {
+	const items = grouped(s).find((g) => g.group === group)?.items;
+	if (!items || from === to || from < 0 || from >= items.length || to < 0 || to >= items.length) return;
+	const order = items.slice();
+	const [moved] = order.splice(from, 1);
+	order.splice(to, 0, moved);
+	moveShortcut(s, moved.id, moved.group, order[to + 1]?.id);
+}

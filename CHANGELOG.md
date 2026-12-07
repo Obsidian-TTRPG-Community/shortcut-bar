@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- **Requires Obsidian 1.13 or later.**
+- Settings now use Obsidian's declarative settings API, so every setting, group and shortcut shows up in Obsidian's settings search.
+- Each group is a list: drag shortcuts to reorder them, **+** adds a shortcut to that group, and the delete button (or Delete/Backspace) removes one. The up/down arrows on shortcuts are gone.
+
 ## 0.1.1
 
 Fixes for Obsidian's community plugin review.

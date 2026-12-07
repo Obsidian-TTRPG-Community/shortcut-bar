@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
-import { Menu, TFile } from "./mocks/obsidian";
+import { Menu, Setting, TFile } from "./mocks/obsidian";
 import { importPack } from "../src/store";
 import { TTRPG_PACK } from "../src/presets/ttrpg";
 import { DEFAULT_SETTINGS } from "../src/types";
@@ -101,19 +101,46 @@ describe("editor and settings render", () => {
 		m.open();
 		expect(m.contentEl.querySelector(".sb-status")!.textContent).toBe("✓ Templater: Weather Template");
 	});
-	it("settings reorders shortcuts within a group with the arrows", () => {
+	it("settings tab lists every group and shortcut for Obsidian's settings search", () => {
 		const p = makePlugin();
-		const tab = new ShortcutSettingsTab(p);
-		tab.display();
-		const combat = () => p.conf.shortcuts.filter((s: any) => s.group === "Combat").map((s: any) => s.name);
-		expect(combat()[0]).toBe("Insert Statblock");
+		const defs: any[] = new ShortcutSettingsTab(p).getSettingDefinitions();
+		const lists = defs.filter((d) => d.type === "list");
+		expect(lists.map((l) => l.heading.split(" · ")[0])).toEqual(["Maps", "Layout", "Callouts", "Combat", "Dice & Tables", "World"]);
+		const names = lists.flatMap((l) => l.items.map((i: any) => i.name));
+		expect(names.sort()).toEqual(p.conf.shortcuts.map((s: any) => s.name).sort());
+		const map = lists[0].items[0];
+		expect(map.desc).toContain("⚠");
 	});
-	it("settings tab lists every group and shortcut", () => {
+	it("a shortcut row renders its place toggles and edit button", () => {
+		const p = makePlugin();
+		const defs: any[] = new ShortcutSettingsTab(p).getSettingDefinitions();
+		const row = defs.find((d) => d.type === "list" && d.heading.startsWith("Combat")).items[0];
+		const el = document.createElement("div");
+		const setting = new Setting(el);
+		row.render(setting);
+		expect(el.querySelectorAll(".sb-place-toggle").length).toBe(3);
+		(el.querySelector('[data-icon="pencil"]') as HTMLElement).click();
+		expect(p.openEditor).toHaveBeenCalled();
+	});
+	it("drag-to-reorder and delete in a group list change the settings", () => {
 		const p = makePlugin();
 		const tab = new ShortcutSettingsTab(p);
-		tab.display();
-		const text = tab.containerEl.textContent!;
-		for (const sc of p.conf.shortcuts) expect(text).toContain(sc.name);
-		expect(tab.containerEl.querySelectorAll(".sb-settings-group-name").length).toBe(6);
+		const combat = () => p.conf.shortcuts.filter((s: any) => s.group === "Combat").map((s: any) => s.name);
+		const before = combat();
+		const list: any = (tab.getSettingDefinitions() as any[]).find((d) => d.type === "list" && d.heading.startsWith("Combat"));
+		list.onReorder(0, before.length - 1);
+		expect(combat()).toEqual([...before.slice(1), before[0]]);
+		const list2: any = (tab.getSettingDefinitions() as any[]).find((d) => d.type === "list" && d.heading.startsWith("Combat"));
+		list2.onDelete(0);
+		expect(combat()).toEqual(before.slice(2).concat(before[0]));
+	});
+	it("display settings read and write plugin.conf", async () => {
+		const p = makePlugin();
+		const tab = new ShortcutSettingsTab(p);
+		expect(tab.getControlValue("toolbar.labels")).toBe(false);
+		await tab.setControlValue("toolbar.labels", true);
+		expect(p.conf.toolbar.labels).toBe(true);
+		await tab.setControlValue("menu.title", "  ");
+		expect(p.conf.menu.title).toBe("Shortcuts");
 	});
 });

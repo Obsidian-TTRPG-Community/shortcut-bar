@@ -39,11 +39,20 @@ class Comp<E extends HTMLElement> {
 	addOptions(o: Record<string, string>) { for (const [k, v] of Object.entries(o)) (this.inputEl as any).createEl("option", { value: k, text: v }); return this; }
 }
 export class Setting {
-	settingEl: HTMLElement; controlEl: HTMLElement;
+	settingEl: HTMLElement; nameEl: HTMLElement; descEl: HTMLElement; controlEl: HTMLElement;
 	constructor(parent: HTMLElement) {
 		this.settingEl = (parent as any).createDiv("setting-item");
-		(this.settingEl as any).createDiv("setting-item-info");
+		const info = (this.settingEl as any).createDiv("setting-item-info");
+		this.nameEl = info.createDiv("setting-item-name");
+		this.descEl = info.createDiv("setting-item-description");
 		this.controlEl = (this.settingEl as any).createDiv("setting-item-control");
+	}
+	setClass(c: string) { this.settingEl.classList.add(c); return this; }
+	addExtraButton(cb: (c: any) => void) {
+		const el = (this.controlEl as any).createEl("button", { cls: "extra" });
+		const b: any = { setIcon: (i: string) => (el.dataset.icon = i, b), setTooltip: (t: string) => (el.setAttribute("aria-label", t), b), setDisabled: () => b, onClick: (fn: () => void) => (el.addEventListener("click", fn), b) };
+		cb(b);
+		return this;
 	}
 	setName(n: string) { this.settingEl.dataset.name = n; return this; }
 	setDesc() { return this; }
@@ -65,7 +74,7 @@ export const getIconIds = () => ["lucide-map", "lucide-skull", "lucide-swords", 
 export const setTooltip = (el: HTMLElement, t: string) => el.setAttribute("title", t);
 export class TFile { constructor(public path: string) {} get basename() { return this.path.split("/").pop()!.replace(/\.md$/, ""); } }
 export class MarkdownView {}
-export class PluginSettingTab { containerEl = document.createElement("div"); constructor(public app: any, public plugin: any) {} }
+export class PluginSettingTab { containerEl = document.createElement("div"); constructor(public app: any, public plugin: any) {} update() {} }
 export class FuzzySuggestModal<T> extends Modal { setPlaceholder() {} }
 export interface MenuNode { title?: string; disabled?: boolean; children?: MenuNode[]; sep?: boolean; click?: () => void }
 export class Menu {
@@ -88,8 +97,6 @@ export class Menu {
 	addSeparator() { this.nodes.push({ sep: true }); return this; }
 	showAtMouseEvent() {}
 }
-(Setting.prototype as any).setClass = function () { return this; };
-(Setting.prototype as any).addExtraButton = function (cb: any) { const b: any = { setIcon: () => b, setTooltip: () => b, setDisabled: () => b, onClick: () => b }; cb(b); return this; };
-Object.defineProperty(Setting.prototype, "nameEl", { get() { return this.settingEl.querySelector(".setting-item-info"); } });
-Object.defineProperty(Setting.prototype, "descEl", { get() { return this.settingEl.querySelector(".setting-item-info"); } });
 (Setting.prototype as any).setDesc = function (d: string) { if (d) this.settingEl.dataset.desc = d; return this; };
+
+(globalThis as any).createSpan = (o?: Opts | string) => (document.createElement("div") as any).createSpan(o);

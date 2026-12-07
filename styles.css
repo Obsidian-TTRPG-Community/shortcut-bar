@@ -167,16 +167,6 @@
 }
 
 /* ---------- Settings ---------- */
-.sb-settings-group {
-	margin-top: var(--size-4-4);
-	border-top: none;
-}
-.sb-settings-group-name {
-	font-weight: var(--font-semibold);
-}
-.sb-settings-count {
-	color: var(--text-faint);
-}
 .sb-settings-item .setting-item-name {
 	display: flex;
 	align-items: center;

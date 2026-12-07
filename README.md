@@ -10,6 +10,8 @@ It was built for the [Obsidian TTRPG Tutorials](https://obsidianttrpgtutorials.c
 
 ## Install
 
+Requires Obsidian **1.13 or later**.
+
 **With BRAT (beta):**
 1. Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat).
 2. Run **BRAT: Add a beta plugin for testing** and enter `Obsidian-TTRPG-Community/shortcut-bar`.
@@ -31,7 +33,8 @@ Open **Settings → Shortcut Bar**.
 | **Group** | Buttons are grouped: dividers on the toolbar, sub-menus in the right-click menu, headings in the sidebar |
 | **Show in** | Any mix of note toolbar, right-click menu and sidebar |
 
-- Each row in the list has **↑ ↓** to reorder, three place toggles, and buttons to edit, duplicate and delete. Groups can be reordered, renamed and deleted.
+- Each group is a list: drag shortcuts to reorder them, use **+** to add one to that group, and the three place toggles to choose where each shows. Each row also has edit, duplicate and delete. Groups can be reordered, renamed and deleted from their header buttons.
+- Every setting, group and shortcut is indexed by Obsidian's settings search, so typing a shortcut's name in the settings search box jumps straight to it.
 - **Export / Import** share a set as a `.json` pack. Importing twice never creates duplicates.
 
 If a shortcut can't run because its plugin is off or missing, or its template was moved, the button greys out and the tooltip says why.
